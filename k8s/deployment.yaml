@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  labels:
+    app: order-service
+spec:
+  # Factor 8 (Concurrency/Scalability): scaling this service means more
+  # replicas of the same stateless process, never more threads packed into
+  # one - see hpa.yaml for the autoscaling policy that adjusts this number.
+  replicas: 3
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      # Factor 9 (Disposability): give in-flight requests time to finish
+      # (server.shutdown=graceful) and let the Service have time to stop
+      # routing new traffic here before the process actually receives
+      # SIGTERM.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: order-service
+          # CI stamps the real digest/tag on release - see
+          # .github/workflows/ci-cd.yml. This placeholder is never deployed
+          # as-is.
+          image: ghcr.io/samirsahoo/order-service:IMAGE_TAG
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: order-service-config
+            - secretRef:
+                name: order-service-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          lifecycle:
+            preStop:
+              exec:
+                # give the Service's endpoint controller time to remove this
+                # pod from rotation before requests actually stop arriving
+                command: ["sh", "-c", "sleep 10"]

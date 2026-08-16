@@ -1,0 +1,72 @@
+# Factor 3 (Configuration): every environment-specific value below is an
+# env var with a laptop-friendly default, never a hardcoded value that
+# differs by editing this file per environment. Factor 10 (Environment
+# Parity) profiles - none, docker, prod - only ever change *values* of
+# these same keys, never the shape of the config.
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:h2:mem:ordersdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate # schema is owned by Flyway migrations, not Hibernate
+    open-in-view: false
+  flyway:
+    enabled: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# Factor 7 (Port Binding): the service binds its own port via the embedded
+# server - it does not rely on being injected into a container-managed app
+# server. Factor 9 (Disposability): graceful shutdown lets in-flight
+# requests finish instead of being cut off on SIGTERM.
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+spring.lifecycle.timeout-per-shutdown-phase: 20s
+
+# Demo-only signing key for the local JWT issuer in DemoAuthController -
+# see SecurityConfig for why this only exists outside the prod profile.
+app:
+  security:
+    demo-jwt-secret: ${DEMO_JWT_SECRET:this-is-a-demo-secret-key-not-for-production-use}
+
+# Factor 4 (Backing Services): the pricing API is attached purely by URL.
+services:
+  pricing:
+    base-url: ${PRICING_SERVICE_URL:http://localhost:9099}
+
+# Factor 13 (Telemetry)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  health:
+    readinessstate:
+      enabled: true
+    livenessstate:
+      enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:0.0}
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+# Factor 15 (API First)
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

@@ -1,0 +1,21 @@
+# Factor 8 (Concurrency/Scalability): horizontal scale-out driven by load,
+# not by tuning a thread pool - possible only because the process is
+# stateless (factor 6).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: order-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-service
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

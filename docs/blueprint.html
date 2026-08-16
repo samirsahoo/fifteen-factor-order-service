@@ -1,0 +1,611 @@
+<title>Order Service Blueprint</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #EDF1F4;
+    --surface: #FFFFFF;
+    --surface-2: #E4EAEF;
+    --ink: #0F2740;
+    --ink-soft: #4C6478;
+    --ink-faint: #62798C;
+    --line: #C3D0DA;
+    --line-strong: #93A9BA;
+    --accent: #A85A17;
+    --accent-ink: #FFFFFF;
+    --teal: #146B6A;
+    --shadow: 0 1px 0 rgba(15, 39, 64, 0.06);
+
+    --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --font-body: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    --font-mono: Consolas, "SF Mono", "Cascadia Mono", "Liberation Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0A1F35;
+      --surface: #0F2E4C;
+      --surface-2: #123655;
+      --ink: #E7EEF5;
+      --ink-soft: #9AB0C4;
+      --ink-faint: #6E869B;
+      --line: #24507A;
+      --line-strong: #3D6E96;
+      --accent: #F2A65A;
+      --accent-ink: #14202E;
+      --teal: #6FD6C9;
+      --shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0A1F35;
+    --surface: #0F2E4C;
+    --surface-2: #123655;
+    --ink: #E7EEF5;
+    --ink-soft: #9AB0C4;
+    --ink-faint: #6E869B;
+    --line: #24507A;
+    --line-strong: #3D6E96;
+    --accent: #F2A65A;
+    --accent-ink: #14202E;
+    --teal: #6FD6C9;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 39px, color-mix(in srgb, var(--line) 45%, transparent) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, color-mix(in srgb, var(--line) 45%, transparent) 39px 40px),
+      linear-gradient(var(--bg), var(--bg));
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--teal); }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 28px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+
+  /* ---------- Title block ---------- */
+
+  .titleblock {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 0.98;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .dek {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0;
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .specs dl {
+    margin: 0;
+    padding: 12px 16px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .specs dl:last-child { border-right: none; }
+
+  .specs dt {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+
+  .specs dd {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* ---------- Section scaffolding ---------- */
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+  }
+
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 1.5rem;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p { margin: 0; max-width: 68ch; }
+  .prose { display: flex; flex-direction: column; gap: 14px; }
+
+  /* ---------- Diagram ---------- */
+
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .diagram-wrap svg {
+    display: block;
+    min-width: 700px;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 68ch;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.local { background: var(--ink-faint); }
+  .dot.remote { background: var(--teal); }
+
+  /* ---------- Callout ---------- */
+
+  .callout {
+    border: 1px dashed var(--accent);
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .callout .tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .callout p { max-width: none; }
+  .callout code { color: var(--ink); }
+
+  /* ---------- Tables ---------- */
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line-strong); }
+
+  table { border-collapse: collapse; width: 100%; min-width: 640px; background: var(--surface); }
+
+  th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14.5px;
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  .num-cell {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .factor-cell { font-weight: 600; white-space: nowrap; }
+
+  .loc-cell {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--teal);
+    white-space: nowrap;
+  }
+
+  .profile-table td, .profile-table th { white-space: normal; }
+  .profile-table .resource { font-weight: 600; white-space: nowrap; }
+  .profile-table .val { font-family: var(--font-mono); font-size: 13px; }
+  .profile-table .val.remote { color: var(--teal); }
+  .profile-table .val.local { color: var(--ink-soft); }
+
+  /* ---------- Procedure ---------- */
+
+  .procedure {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+  }
+
+  .step {
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 1rem;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  pre {
+    margin: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  code { font-family: var(--font-mono); font-size: 0.92em; }
+
+  .walkthrough { display: flex; flex-direction: column; gap: 10px; }
+  .walkthrough .line {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 14px;
+    align-items: baseline;
+  }
+  .walkthrough .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    text-align: right;
+  }
+  .walkthrough .line code {
+    display: block;
+    overflow-x: auto;
+    white-space: pre;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  /* ---------- Footer ---------- */
+
+  footer {
+    border-top: 2px solid var(--ink);
+    padding-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  footer a { color: var(--ink-soft); }
+
+  @media (max-width: 640px) {
+    .page { padding: 36px 16px 60px; }
+    .walkthrough .line { grid-template-columns: 1fr; gap: 2px; }
+    .walkthrough .label { text-align: left; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="titleblock">
+    <div class="eyebrow">Field reference · sheet 01 of 01</div>
+    <h1>order&#8209;service</h1>
+    <p class="dek">A single Spring Boot process, drawn out factor by factor &mdash; the reference build for &ldquo;15&#8209;Factor Methodology for Cloud Native Applications.&rdquo;</p>
+    <dl class="specs">
+      <div><dt>Companion to</dt><dd><a href="https://medium.com/@sahoo.samir/15-factor-methodology-for-cloud-native-applications-6660a0f5e72d" target="_blank" rel="noopener">15&#8209;Factor Methodology for Cloud Native Applications &#8599;</a></dd></div>
+      <div><dt>Author</dt><dd>Samir Kumar Sahoo, Principal Architect</dd></div>
+      <div><dt>Stack</dt><dd>Java 17 &middot; Spring Boot 3.3.4 &middot; Maven</dd></div>
+      <div><dt>License</dt><dd>MIT</dd></div>
+      <div><dt>Status</dt><dd>Built &amp; verified locally &mdash; 8/8 tests passing</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <div class="section-head"><span class="section-num">§0</span><h2>Why one service, not fifteen snippets</h2></div>
+    <div class="prose">
+      <p>The article lays out fifteen independent rules. Most companion code for a list like that ships as fifteen unrelated folders &mdash; a snippet for config, a snippet for logs, a snippet for disposability &mdash; each one true in isolation and none of them talking to the others.</p>
+      <p><strong>order&#8209;service</strong> is the opposite bet: one small order&#8209;management API where the factors have to coexist the way they do in a real system. Config (factor 3) is what decides which backing service gets attached (factor 4). Statelessness (factor 6) is what makes horizontal scaling (factor 8) possible instead of theoretical. A graceful shutdown (factor 9) only means something once there's concurrency to drain. Fifteen snippets can't show any of those relationships; one service can.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">§1</span><h2>Schematic</h2></div>
+    <figure>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 900 460" role="img" aria-label="order-service sits between a JWT-bearing client and four attached backing services (database, cache, event queue, pricing API); each backing service box shows the resource used locally versus in docker and prod, swapped by the active Spring profile alone.">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path>
+            </marker>
+          </defs>
+
+          <g fill="none" stroke="currentColor" stroke-width="1.4" style="color: var(--line-strong)">
+            <line x1="110" y1="150" x2="110" y2="198" stroke-dasharray="4 4" marker-end="url(#arrow)"></line>
+            <line x1="190" y1="230" x2="318" y2="230" marker-end="url(#arrow)"></line>
+            <line x1="470" y1="75"  x2="578" y2="75"  marker-end="url(#arrow)"></line>
+            <line x1="470" y1="175" x2="578" y2="175" marker-end="url(#arrow)"></line>
+            <line x1="470" y1="275" x2="578" y2="275" marker-end="url(#arrow)"></line>
+            <line x1="470" y1="375" x2="578" y2="375" marker-end="url(#arrow)"></line>
+          </g>
+
+          <g font-family="Consolas, 'SF Mono', monospace" font-size="11.5" fill="var(--ink-soft)">
+            <text x="125" y="177">issues token</text>
+            <text x="200" y="222" font-size="11">Authorization:</text>
+            <text x="200" y="235" font-size="11">Bearer &lt;JWT&gt;</text>
+            <text x="490" y="68">reads / writes</text>
+            <text x="490" y="168">GET / PUT &middot; ttl 5m</text>
+            <text x="490" y="268">publish OrderCreatedEvent</text>
+            <text x="490" y="368">GET /prices/&#123;sku&#125;</text>
+          </g>
+
+          <!-- Identity Provider -->
+          <g>
+            <rect x="30" y="90" width="160" height="60" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="110" y="115" text-anchor="middle" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="14" fill="var(--ink)">Identity Provider</text>
+            <text x="110" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="var(--ink-faint)">demo HS256 &#8594; real OIDC</text>
+          </g>
+
+          <!-- Client -->
+          <g>
+            <rect x="30" y="200" width="160" height="60" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="110" y="235" text-anchor="middle" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="15" fill="var(--ink)">Client</text>
+          </g>
+
+          <!-- order-service -->
+          <g>
+            <rect x="320" y="40" width="150" height="380" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"></rect>
+            <text x="395" y="222" text-anchor="middle" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-weight="700" font-size="16" fill="var(--ink)">order&#8209;service</text>
+            <text x="395" y="240" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">:8080</text>
+            <text x="395" y="392" text-anchor="middle" font-family="Consolas, monospace" font-size="10.5" fill="var(--accent)">stateless &middot; factor 6</text>
+          </g>
+
+          <!-- Database -->
+          <g>
+            <rect x="580" y="40" width="270" height="70" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="596" y="62" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="14" fill="var(--ink)">Database</text>
+            <text x="596" y="82" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">local &mdash; H2 (in&#8209;memory)</text>
+            <text x="596" y="98" font-family="Consolas, monospace" font-size="11" fill="var(--teal)">docker, prod &mdash; PostgreSQL</text>
+          </g>
+
+          <!-- Cache -->
+          <g>
+            <rect x="580" y="140" width="270" height="70" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="596" y="162" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="14" fill="var(--ink)">Cache</text>
+            <text x="596" y="182" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">local &mdash; Caffeine (in&#8209;JVM)</text>
+            <text x="596" y="198" font-family="Consolas, monospace" font-size="11" fill="var(--teal)">docker, prod &mdash; Redis</text>
+          </g>
+
+          <!-- Queue -->
+          <g>
+            <rect x="580" y="240" width="270" height="70" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="596" y="262" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="14" fill="var(--ink)">Event queue</text>
+            <text x="596" y="282" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">local &mdash; in&#8209;process listener</text>
+            <text x="596" y="298" font-family="Consolas, monospace" font-size="11" fill="var(--teal)">docker, prod &mdash; Redis pub/sub</text>
+          </g>
+
+          <!-- Pricing API -->
+          <g>
+            <rect x="580" y="340" width="270" height="70" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.4"></rect>
+            <text x="596" y="362" font-family="Bahnschrift, 'DIN Alternate', sans-serif" font-size="14" fill="var(--ink)">Pricing API</text>
+            <text x="596" y="382" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">all profiles &mdash; external HTTP</text>
+            <text x="596" y="398" font-family="Consolas, monospace" font-size="11" fill="var(--ink-faint)">cached 5 min, demo fallback on timeout</text>
+          </g>
+        </svg>
+      </div>
+      <div class="legend">
+        <span><i class="dot local"></i>value when no profile is set (default/local)</span>
+        <span><i class="dot remote"></i>value under the docker or prod profile</span>
+      </div>
+      <figcaption>order&#8209;service never branches on environment in code. Every arrow leaving it terminates on a config key; the four right&#8209;hand boxes show what that key resolves to locally versus once <code>SPRING_PROFILES_ACTIVE=docker</code> or <code>prod</code> is set. Swapping the whole right column is a profile flag, not a pull request.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">§2</span><h2>Backing services, resolved by profile</h2></div>
+    <p>The table below is what actually sits behind the diagram &mdash; the literal keys from <code>application.yml</code>, <code>application-docker.yml</code> and <code>application-prod.yml</code>.</p>
+    <div class="table-wrap">
+      <table class="profile-table">
+        <thead>
+          <tr><th>Resource</th><th>local (default)</th><th>docker</th><th>prod</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="resource">Database</td>
+            <td class="val local">H2 in&#8209;memory</td>
+            <td class="val remote">PostgreSQL, via <code>DATABASE_URL</code></td>
+            <td class="val remote">PostgreSQL, no default &mdash; required env var</td>
+          </tr>
+          <tr>
+            <td class="resource">Cache</td>
+            <td class="val local">Caffeine, 5&nbsp;min TTL</td>
+            <td class="val remote">Redis, via <code>REDIS_HOST</code></td>
+            <td class="val remote">Redis, no default &mdash; required env var</td>
+          </tr>
+          <tr>
+            <td class="resource">Event queue</td>
+            <td class="val local">Spring <code>ApplicationEventPublisher</code></td>
+            <td class="val remote">Redis pub/sub, channel <code>orders.created</code></td>
+            <td class="val remote">Redis pub/sub, channel <code>orders.created</code></td>
+          </tr>
+          <tr>
+            <td class="resource">Identity provider</td>
+            <td class="val local">Demo HS256 issuer (<code>/auth/token</code>)</td>
+            <td class="val local">Demo HS256 issuer (<code>/auth/token</code>)</td>
+            <td class="val remote">Real OIDC, via <code>OIDC_ISSUER_URI</code></td>
+          </tr>
+          <tr>
+            <td class="resource">Trace sampling</td>
+            <td class="val local">0% (no collector running)</td>
+            <td class="val remote">100%, to the compose otel&#8209;collector</td>
+            <td class="val remote">10% default, via <code>TRACING_SAMPLING_PROBABILITY</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <span class="tag">On the demo token issuer</span>
+      <p><code>DemoAuthController</code> exists so the API is exercisable without standing up an identity provider &mdash; it's annotated <code>@Profile("!prod")</code>, so the bean is never even constructed when <code>prod</code> is active. A route that mints tokens for the service whose access it controls should not exist anywhere real requests reach it; the demo makes that boundary a compile&#8209;time fact instead of an operational promise.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">§3</span><h2>Sheet index &mdash; all fifteen factors</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>No.</th><th>Factor</th><th>What actually happens</th><th>Where</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num-cell">01</td><td class="factor-cell">Single Codebase</td><td>One Git history, one service. Environments differ by config (§2), never by branch.</td><td class="loc-cell">this repository</td></tr>
+          <tr><td class="num-cell">02</td><td class="factor-cell">Dependencies</td><td>Every library version pinned in the POM; Maven itself is pinned via the wrapper, not whatever's on the build host.</td><td class="loc-cell">pom.xml, mvnw</td></tr>
+          <tr><td class="num-cell">03</td><td class="factor-cell">Configuration</td><td>Every environment&#8209;specific value is <code>${ENV_VAR:default}</code> &mdash; never a hardcoded value edited per environment.</td><td class="loc-cell">application*.yml</td></tr>
+          <tr><td class="num-cell">04</td><td class="factor-cell">Backing Services</td><td>Database, cache, event queue and pricing API are attached resources, addressed only through config (see §1&ndash;§2).</td><td class="loc-cell">events/, config/CacheConfig.java, service/RestPricingClient.java</td></tr>
+          <tr><td class="num-cell">05</td><td class="factor-cell">Design, Build, Release, Run</td><td>Three separate CI jobs: <code>build</code> only tests, <code>release</code> only tags an immutable image, <code>run</code> only deploys it.</td><td class="loc-cell">Dockerfile, .github/workflows/ci-cd.yml</td></tr>
+          <tr><td class="num-cell">06</td><td class="factor-cell">Processes</td><td>All order state lives in the database. Kill the process and no data goes with it, because none of it was ever held in memory.</td><td class="loc-cell">domain/Order.java</td></tr>
+          <tr><td class="num-cell">07</td><td class="factor-cell">Port Binding</td><td>The embedded Tomcat binds <code>${PORT:8080}</code> itself &mdash; no app&#8209;server injection step.</td><td class="loc-cell">application.yml</td></tr>
+          <tr><td class="num-cell">08</td><td class="factor-cell">Concurrency / Scalability</td><td>Scaling out means more identical stateless pods, never more threads in one JVM.</td><td class="loc-cell">k8s/deployment.yaml, k8s/hpa.yaml</td></tr>
+          <tr><td class="num-cell">09</td><td class="factor-cell">Disposability</td><td>Graceful shutdown drains in&#8209;flight requests; a <code>preStop</code> hook buys the Service time to stop routing traffic first.</td><td class="loc-cell">application.yml, k8s/deployment.yaml</td></tr>
+          <tr><td class="num-cell">10</td><td class="factor-cell">Environment Parity</td><td>docker&#8209;compose stands up the same shape of infrastructure prod expects &mdash; not just whatever runs on a laptop.</td><td class="loc-cell">docker-compose.yml, application-docker.yml</td></tr>
+          <tr><td class="num-cell">11</td><td class="factor-cell">Logs</td><td>Structured JSON to stdout, full stop. No files, no rotation, no in&#8209;app log routing to decide.</td><td class="loc-cell">logback-spring.xml</td></tr>
+          <tr><td class="num-cell">12</td><td class="factor-cell">Admin Processes</td><td>A one&#8209;off maintenance task runs as its own short&#8209;lived process &mdash; the web server is switched off for it entirely.</td><td class="loc-cell">admin/AdminTaskRunner.java</td></tr>
+          <tr><td class="num-cell">13</td><td class="factor-cell">Telemetry</td><td>Actuator health/metrics, Micrometer, OpenTelemetry traces and Prometheus scraping, wired from the start.</td><td class="loc-cell">application.yml (management.*), observability/</td></tr>
+          <tr><td class="num-cell">14</td><td class="factor-cell">Security</td><td>OAuth2/JWT resource server; every route is authorized by scope, not by a shared session.</td><td class="loc-cell">config/SecurityConfig.java</td></tr>
+          <tr><td class="num-cell">15</td><td class="factor-cell">API First</td><td>The OpenAPI contract is written first; the live docs are generated from the same controllers, so they can't silently drift apart.</td><td class="loc-cell">openapi/orders-api.yaml</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">§4</span><h2>Field note &mdash; the build caught a real bug</h2></div>
+    <div class="callout">
+      <span class="tag">Factor 14, proven the hard way</span>
+      <p><code>.requestMatchers("POST", "/orders", "/orders/**")</code> reads like it scopes a rule to POST requests. It doesn't &mdash; Spring Security's <code>authorizeHttpRequests</code> DSL has no three&#8209;string overload, so <code>"POST"</code> was silently accepted as a fourth URL pattern instead of a method filter. The rule matched every method on those paths, which meant a read&#8209;only token could reach the write endpoint.</p>
+      <p><code>./mvnw verify</code> caught it immediately: <code>OrderControllerTest</code> expected a 403 for a read&#8209;scoped token hitting <code>POST /orders</code> and got a 201 instead. The fix was binding the method explicitly with <code>org.springframework.http.HttpMethod.POST</code>. Writing a <code>SecurityConfig</code> class doesn't prove factor 14 &mdash; a test that sends the wrong scope and watches it get rejected does.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="section-num">§5</span><h2>Running it</h2></div>
+    <div class="procedure">
+      <div class="step">
+        <h3>Option A &mdash; zero infrastructure</h3>
+        <pre>./mvnw spring-boot:run</pre>
+        <p>H2, an in&#8209;memory event bus, a Caffeine cache, a local demo JWT issuer. Nothing else to stand up.</p>
+      </div>
+      <div class="step">
+        <h3>Option B &mdash; production&#8209;shaped stack</h3>
+        <pre>docker compose up --build</pre>
+        <p>order&#8209;service alongside PostgreSQL, Redis, an OpenTelemetry Collector, Jaeger and Prometheus &mdash; the environment&#8209;parity profile from §2, for real.</p>
+      </div>
+    </div>
+
+    <div class="walkthrough">
+      <div class="line"><span class="label">token</span><code>curl "localhost:8080/auth/token?scope=orders.read+orders.write"</code></div>
+      <div class="line"><span class="label">create</span><code>curl -X POST localhost:8080/orders -H "Authorization: Bearer $TOKEN" -d '{"sku":"WIDGET-1","quantity":3,"currency":"USD"}'</code></div>
+      <div class="line"><span class="label">list</span><code>curl localhost:8080/orders -H "Authorization: Bearer $TOKEN"</code></div>
+      <div class="line"><span class="label">cancel</span><code>curl -X POST localhost:8080/orders/{id}/cancel -H "Authorization: Bearer $TOKEN"</code></div>
+      <div class="line"><span class="label">admin task</span><code>./mvnw spring-boot:run -Dspring-boot.run.profiles=admin -Dspring-boot.run.arguments="--olderThanDays=30"</code></div>
+      <div class="line"><span class="label">contract</span><code>open localhost:8080/swagger-ui.html</code></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>MIT licensed &middot; Samir Kumar Sahoo</span>
+    <span><a href="https://medium.com/@sahoo.samir/15-factor-methodology-for-cloud-native-applications-6660a0f5e72d" target="_blank" rel="noopener">Read the article &#8599;</a> &middot; <a href="https://www.linkedin.com/in/samirksahoo/" target="_blank" rel="noopener">LinkedIn &#8599;</a></span>
+  </footer>
+
+</div>

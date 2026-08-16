@@ -1,0 +1,27 @@
+# Activated by docker-compose.yml. Same keys as application.yml, different
+# values - this file is the concrete proof of factor 10 (Environment
+# Parity): dev and this "staging-shaped" profile share config structure,
+# only pointing at real backing services instead of in-memory/embedded ones.
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://postgres:5432/orders}
+    username: ${DATABASE_USERNAME:orders}
+    password: ${DATABASE_PASSWORD:orders}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+  h2:
+    console:
+      enabled: false
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://otel-collector:4318/v1/traces}

@@ -1,0 +1,15 @@
+# Factor 3 (Configuration): everything here is non-secret and safe to
+# diff/review in plain text. Anything sensitive lives in secret.yaml
+# instead (see secret-example.yaml - never commit the real one).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service-config
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  DATABASE_URL: "jdbc:postgresql://postgres.data.svc.cluster.local:5432/orders"
+  REDIS_HOST: "redis.data.svc.cluster.local"
+  REDIS_PORT: "6379"
+  PRICING_SERVICE_URL: "http://pricing-service.commerce.svc.cluster.local"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4318/v1/traces"
+  TRACING_SAMPLING_PROBABILITY: "0.1"

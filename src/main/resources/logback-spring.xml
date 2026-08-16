@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Factor 11 (Logs): the service treats logs as an unbuffered event stream
+  written to stdout and nothing else - no log files, no rotation, no
+  in-process log routing. What aggregates, indexes and retains this stream
+  (ELK, Splunk, Loki, CloudWatch, ...) is an operator concern decided at
+  deploy time, not something this application configures for itself.
+-->
+<configuration>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+            <customFields>{"service":"order-service"}</customFields>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
