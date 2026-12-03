@@ -1,5 +1,10 @@
 # order-service
 
+[![CI/CD](https://github.com/samirsahoo/fifteen-factor-order-service/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/samirsahoo/fifteen-factor-order-service/actions/workflows/ci-cd.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://adoptium.net/temurin/releases/?version=17)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.4-6DB33F.svg)](https://spring.io/projects/spring-boot)
+
 A runnable companion to [*15-Factor Methodology for Cloud Native
 Applications*](https://medium.com/@sahoo.samir/15-factor-methodology-for-cloud-native-applications-6660a0f5e72d)
 — one order-management service where every one of the 15 factors is a line
@@ -9,6 +14,11 @@ It's deliberately a single service rather than fifteen toy snippets: real
 factors interact (config drives which backing services get attached,
 disposability depends on statelessness, telemetry only matters once there's
 concurrency to observe), and a paragraph-per-factor demo can't show that.
+
+**[Read the one-page blueprint &rarr;](https://samirsahoo.github.io/fifteen-factor-order-service/blueprint.html)** —
+the same material as a visual field reference: the schematic, every factor's
+location, and the profile-by-profile table of what each backing service
+actually resolves to.
 
 ## Architecture
 
@@ -72,6 +82,11 @@ cost; this repo focuses on making the other 15 factors concrete.
 - Docker + Docker Compose (optional, for the full-parity run)
 
 ## Run it
+
+```bash
+git clone https://github.com/samirsahoo/fifteen-factor-order-service.git
+cd fifteen-factor-order-service
+```
 
 **Option A — zero infrastructure, one command:**
 

@@ -27,7 +27,7 @@ spec:
           # CI stamps the real digest/tag on release - see
           # .github/workflows/ci-cd.yml. This placeholder is never deployed
           # as-is.
-          image: ghcr.io/samirsahoo/order-service:IMAGE_TAG
+          image: ghcr.io/samirsahoo/fifteen-factor-order-service:IMAGE_TAG
           ports:
             - containerPort: 8080
           envFrom:

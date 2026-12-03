@@ -1,0 +1,16 @@
+# Normalise line endings so the repo builds identically on Linux CI and on
+# Windows checkouts. The Maven wrapper scripts are the ones that actually
+# break: mvnw is run by /bin/sh, which chokes on CRLF, and mvnw.cmd is run
+# by cmd.exe, which needs CRLF.
+* text=auto eol=lf
+
+mvnw        text eol=lf
+*.sh        text eol=lf
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+
+*.jar       binary
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.ico       binary
