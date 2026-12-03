@@ -169,9 +169,10 @@ its own short-lived run, not an HTTP endpoint):
 **7. Look under the hood:**
 
 ```bash
-curl http://localhost:8080/swagger-ui.html      # API-first contract, live
-curl http://localhost:8080/actuator/health       # liveness/readiness
-curl http://localhost:8080/actuator/prometheus   # metrics
+curl http://localhost:8080/swagger-ui/index.html        # API-first contract, live
+curl http://localhost:8080/actuator/health/liveness     # liveness probe
+curl http://localhost:8080/actuator/health/readiness    # readiness probe
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/actuator/prometheus  # metrics
 ```
 
 With `docker compose up`, traces are visible in Jaeger at
