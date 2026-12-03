@@ -18,6 +18,12 @@ spring:
     console:
       enabled: false
 
+# The compose Prometheus scrapes without a token. Off everywhere else,
+# so prod keeps /actuator/prometheus authenticated.
+app:
+  security:
+    public-metrics: true
+
 management:
   tracing:
     sampling:
